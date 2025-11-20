@@ -3,6 +3,7 @@
 ## 📋 Descripción General
 
 Herramienta de análisis de tráfico DNS que procesa capturas de datos desde archivos CSV comprimidos y genera visualizaciones interactivas y reportes detallados.
+Incluido el script para sistemas Linux, con el objetivo de usar el TCPDUMP para la obtencion de las consultas al puerto 53 *(consultas DNS)*
 
 ## 🎯 Objetivos Alcanzados
 
@@ -20,6 +21,7 @@ Herramienta de análisis de tráfico DNS que procesa capturas de datos desde arc
 |---------|-------------|
 | `dns_analysis.py` | Script para generar gráficos dinámicos |
 | `generate_report.py` | Script para generar reportes en CSV |
+| `mon_dns_bind.sh` | Script BASH capturar consultas DNS y guardarlos en archivos CVS cada hora en formato compreso |
 | `requirements.txt` | Dependencias del proyecto |
 | `README.md` | Documentación principal |
 | `CONTRIBUTING.md` | Guía para contribuidores |
@@ -43,6 +45,13 @@ Herramienta de análisis de tráfico DNS que procesa capturas de datos desde arc
 - Visualización de fechas disponibles
 - Generación de reportes de IPs y dominios
 - Nombres descriptivos con identificador de servidor y fecha/hora
+
+### mon_dns_bind.sh
+- Captura de consultas DNS usando TCPDUMP en puerto 53
+- Automatización horaria de capturas de tráfico DNS
+- Exportación de datos a archivos CSV comprimidos (gzip)
+- Rotación y almacenamiento de archivos por hora
+- Integración con scripts de análisis Python
 
 ## 📊 Tipos de Salida
 
@@ -86,7 +95,7 @@ python generate_report.py
 
 ## 📈 Flujo de Uso Típico
 
-1. **Preparación**: Organizar archivos CSV.gz en directorios para cada servidor BIND
+1. **Preparación**: Organizar archivos CSV.gz en directorios para cada servidor BIND, obtenidos con la ejecucion del script `mon_dns_bind.sh` en el servidor BIND
 2. **Análisis gráfico**: Ejecutar `dns_analysis.py` para visualización temporal
 3. **Reportes**: Ejecutar `generate_report.py` para análisis detallado de cada servidor
 4. **Revisión**: Abrir archivos HTML en navegador o CSV en editor
@@ -124,10 +133,11 @@ MIT - Código abierto
 
 ## 👤 Autor
 
-Proyecto desarrollado para SGAD 2024
+Proyecto desarrollado para ryuGT
 
 ## 🎓 Versiones
-
+- **v1.0.1** (2025-11-20): Se aumenta el script para captura de peticiones DNS
+- **v1.0.0** (2025-11-20): Subido al repositorio en GITHUB
 - **v0.2.0** (2025-11-20): Generador de reportes y menú interactivo
 - **v0.1.0** (2025-11-07): Análisis con gráficos dinámicos
 

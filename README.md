@@ -1,27 +1,38 @@
 # DNS Analysis Tool - BIND
 
-Herramienta de análisis de datos DNS que procesa capturas de tráfico DNS desde archivos CSV comprimidos y genera visualizaciones interactivas.
+Herramienta de análisis de tráfico DNS para servidores BIND que incluye captura automática de datos, procesamiento y visualización interactiva de consultas DNS.
 
 ## Descripción
 
-Este proyecto analiza capturas de tráfico DNS almacenadas en archivos CSV comprimidos (gzip), agrupa los datos por intervalos de tiempo y genera gráficos interactivos utilizando Plotly para visualizar la cantidad de consultas DNS (hits) a lo largo del tiempo.
+Este proyecto proporciona un conjunto de herramientas para:
+1. **Capturar** consultas DNS desde servidores BIND usando TCPDUMP
+2. **Procesar** capturas de tráfico DNS almacenadas en archivos CSV comprimidos (gzip)
+3. **Analizar** y generar gráficos interactivos y reportes detallados
+
+Agrupa los datos por intervalos de tiempo y genera visualizaciones interactivas utilizando Plotly para analizar la cantidad de consultas DNS (hits) a lo largo del tiempo.
 
 ## Características
 
+- **Captura de datos**: Script BASH (`mon_dns_bind.sh`) para capturar consultas DNS con TCPDUMP
+- Automatización horaria de capturas de tráfico DNS
+- Exportación de datos a archivos CSV comprimidos (gzip)
 - Lectura y concatenación automática de múltiples archivos CSV comprimidos (.gz)
 - Procesamiento de datos con agrupación temporal configurable
 - Generación de gráficos interactivos HTML con Plotly
 - Análisis de patrones de tráfico DNS
 - Reportes separados por múltiples servidores BIND
 - Generación de reportes de IPs y dominios con porcentajes
-- Análisis por rango de fechas y horas
+- Análisis dinámico por rango de fechas y horas
 - Manejo robusto de errores en archivos dañados
+- Entrada dinámica: Soporte para N servidores (sin límite)
 
 ## Requisitos
 
 - Python 3.7+
-- pandas
-- plotly
+- TCPDUMP (para captura de tráfico DNS)
+- Dependencias Python:
+  - pandas >= 2.0.0
+  - plotly >= 5.0.0
 
 ## Instalación
 
@@ -44,6 +55,19 @@ pip install -r requirements.txt
 
 ## Uso
 
+### Script 0: Captura de Tráfico DNS (`mon_dns_bind.sh`)
+
+1. Ejecutar el script (requiere permisos de administrador):
+```bash
+sudo bash mon_dns_bind.sh
+```
+
+2. El script automáticamente:
+   - Captura consultas DNS usando TCPDUMP en puerto 53
+   - Genera archivos CSV cada hora
+   - Comprime los datos en formato gzip
+   - Almacena los archivos en directorios organizados
+
 ### Script 1: Análisis DNS con Gráficos Dinámicos (`dns_analysis.py`)
 
 1. Ejecutar el script:
@@ -51,8 +75,10 @@ pip install -r requirements.txt
 python dns_analysis.py
 ```
 
-2. Cuando se solicite, ingresar:
-   - Rutas de directorios con archivos de captura de servidores BIND (ej: Primary, Secondary, etc.)
+2. Responder a las preguntas interactivas:
+   - ¿Cuántos servidores BIND desea analizar?
+   - Nombre e identificador de cada servidor
+   - Ruta de directorios con archivos de captura
    - Intervalo de tiempo para agrupar datos (ej: '10min', '1H', '5min')
 
 3. El script generará archivos HTML con gráficos interactivos para cada servidor:
@@ -67,9 +93,10 @@ python dns_analysis.py
 python generate_report.py
 ```
 
-2. Ingresar:
-   - Rutas de directorios con archivos de captura de servidores BIND
-   - Nombres identificadores para cada servidor (ej: primary, secondary, ns1, ns2)
+2. Responder a las preguntas interactivas:
+   - ¿Cuántos servidores BIND desea analizar?
+   - Nombre e identificador de cada servidor
+   - Ruta de directorios con archivos de captura
 
 3. Seleccionar opción del menú:
    - **Opción 1**: Informe Total (requiere rango de fechas y horas)
@@ -80,13 +107,13 @@ python generate_report.py
 4. Los reportes se generarán como archivos CSV para cada servidor:
    - `reporte_ips_servidor1_YYYYMMDD_HH_HH.csv`
    - `reporte_dominios_servidor1_YYYYMMDD_HH_HH.csv`
-   - `reporte_ips_servidor2_YYYYMMDD_HH_HH.csv`
-   - `reporte_dominios_servidor2_YYYYMMDD_HH_HH.csv`
+   - Y así para todos los servidores configurados
 
 ## Estructura del Proyecto
 
 ```
 DNS-Analisis-Bind/
+├── mon_dns_bind.sh          # Script BASH de captura de tráfico DNS
 ├── dns_analysis.py          # Script de análisis con gráficos dinámicos
 ├── generate_report.py       # Script generador de reportes
 ├── Files/                   # Directorio con archivos de captura DNS
@@ -96,8 +123,11 @@ DNS-Analisis-Bind/
 │   │   └── dns_capture_*.csv.gz
 │   └── servidorN/           # Archivos del servidor BIND N
 │       └── dns_capture_*.csv.gz
-├── requirements.txt         # Dependencias del proyecto
+├── requirements.txt         # Dependencias Python
 ├── README.md               # Este archivo
+├── CONTRIBUTING.md         # Guía para contribuidores
+├── CHANGELOG.md            # Historial de cambios
+├── EXAMPLES.md             # Ejemplos de uso
 ├── .gitignore              # Archivos ignorados por Git
 └── .venv/                  # Entorno virtual (Python 3.7+)
 ```
@@ -123,39 +153,56 @@ Timestamp,IP_Origen,Tipo_Consulta,Dominio
 
 ## Configuración
 
+### Captura de Tráfico (mon_dns_bind.sh)
+
+Edita el script para configurar:
+- Directorios de salida
+- Frecuencia de captura
+- Opciones de TCPDUMP
+- Retención de archivos
+
 ### DNS Analysis (Gráficos)
 
-Puede modificar el intervalo de agrupación temporal en el script `dns_analysis.py`:
-
-```python
-# Cambiar el intervalo según necesidad
-interval = '10min'  # Opciones: '5min', '15min', '1H', '30min', etc.
+El intervalo de agrupación se configura interactivamente:
+```
+Opciones: '5min', '10min', '15min', '30min', '1H', '2H', etc.
 ```
 
 ### Generate Report (Reportes)
 
-Los reportes se generan dinámicamente según las fechas y horas ingresadas por el usuario en el menú interactivo.
+Los reportes se generan dinámicamente según:
+- Rango de fechas seleccionado
+- Rango de horas específico
+- Servidores BIND configurados
 
 ## Salida
 
+### mon_dns_bind.sh
+- Archivos CSV comprimidos: `dns_capture_YYYY-MM-DD_HH.csv.gz`
+- Estructura: Timestamp, IP_Origen, Tipo_Consulta, Dominio
+
 ### dns_analysis.py
-- `grafico_PRI.html`: Gráfico interactivo de consultas DNS del servidor primario
-- `grafico_SEC.html`: Gráfico interactivo de consultas DNS del servidor secundario
+- `grafico_servidor1.html`: Gráfico interactivo del servidor 1
+- `grafico_servidor2.html`: Gráfico interactivo del servidor 2
+- `grafico_servidorN.html`: Gráfico interactivo del servidor N
 
 ### generate_report.py
-- `reporte_ips_PRI_*.csv`: Listado de IPs y cantidad de consultas (servidor primario)
-- `reporte_dominios_PRI_*.csv`: Listado de dominios y porcentaje de consultas (servidor primario)
-- `reporte_ips_SEC_*.csv`: Listado de IPs y cantidad de consultas (servidor secundario)
-- `reporte_dominios_SEC_*.csv`: Listado de dominios y porcentaje de consultas (servidor secundario)
+- `reporte_ips_servidor1_*.csv`: Listado de IPs y cantidad de consultas
+- `reporte_dominios_servidor1_*.csv`: Listado de dominios y porcentaje de consultas
+- Y así para todos los servidores configurados
 
 ## Contribuciones
 
-Las contribuciones son bienvenidas. Por favor, abre un issue o pull request para sugerencias o mejoras.
+Las contribuciones son bienvenidas. Por favor, consulta [CONTRIBUTING.md](CONTRIBUTING.md) para más detalles sobre cómo contribuir.
 
 ## Licencia
 
-Este proyecto es de código abierto y está disponible bajo la licencia MIT.
+Este proyecto es de código abierto y está disponible bajo la licencia MIT. Ver [LICENSE](LICENSE) para más detalles.
 
 ## Autor
 
 Proyecto desarrollado para análisis de seguridad y administración de sistemas (SGAD 2024).
+
+## Historial de Cambios
+
+Ver [CHANGELOG.md](CHANGELOG.md) para el historial completo de versiones y cambios.
