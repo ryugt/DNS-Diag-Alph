@@ -61,7 +61,7 @@ def generate_report(df, suffix=""):
 def show_menu():
     print("\n=== MENÚ DE ANÁLISIS DNS ===")
     print("1. Informe Total")
-    print("2. Informe por Horas")
+    print("2. Informe por Horas (con rango de fechas)")
     print("3. Ver rango de fechas disponibles")
     print("4. Salir")
     choice = input("Seleccione una opción (1-4): ").strip()
@@ -144,30 +144,71 @@ if __name__ == "__main__":
                         print(f"✓ Reportes {server_name} generados")
 
             elif choice == "2":
-                # Informe por horas
+                # Informe por horas (puede consolidar múltiples días)
                 print("\n=== INFORME POR HORAS ===")
-                start_date = input("Ingrese la fecha (YYYY-MM-DD): ").strip()
+                print("Puede generar reportes para un solo día o consolidar múltiples días.")
+
+                start_date = input("Ingrese la fecha de inicio (YYYY-MM-DD): ").strip()
                 start_hour = int(input("Ingrese la hora de inicio (0-23): ").strip())
+                end_date = input("Ingrese la fecha de fin (YYYY-MM-DD, presione Enter para usar la fecha de inicio): ").strip()
+
+                # Si no se ingresa fecha de fin, usar la fecha de inicio
+                if not end_date:
+                    end_date = start_date
+
                 end_hour = int(input("Ingrese la hora de fin (0-23): ").strip())
 
-                # Reemplazar guiones por guiones bajos en la fecha para el nombre del archivo
-                date_formatted = start_date.replace("-", "")
+                # Validar fechas
+                try:
+                    start_dt = pd.to_datetime(start_date)
+                    end_dt = pd.to_datetime(end_date)
+
+                    if start_dt > end_dt:
+                        print("Error: La fecha de inicio no puede ser posterior a la fecha de fin.")
+                        continue
+
+                    # Crear timestamps completos para el filtro
+                    start_datetime = pd.to_datetime(f"{start_date} {start_hour:02d}:00:00")
+                    end_datetime = pd.to_datetime(f"{end_date} {end_hour:02d}:59:59")
+
+                except Exception as e:
+                    print(f"Error al procesar las fechas: {e}")
+                    continue
+
+                # Determinar si es un solo día o rango de días
+                is_single_day = (start_date == end_date)
+
+                # Formatear nombres de archivo
+                start_date_formatted = start_date.replace("-", "")
+                end_date_formatted = end_date.replace("-", "")
+
+                if is_single_day:
+                    file_suffix = f"{start_date_formatted}_{start_hour:02d}_{end_hour:02d}"
+                    description = f"{start_date} {start_hour:02d}:00-{end_hour:02d}:59"
+                else:
+                    file_suffix = f"{start_date_formatted}_{start_hour:02d}_a_{end_date_formatted}_{end_hour:02d}"
+                    description = f"{start_date} {start_hour:02d}:00 a {end_date} {end_hour:02d}:59"
 
                 # Generar reportes para cada servidor
                 for server_name, server_data in servers_data.items():
-                    # Filtrar datos por rango de horas
+                    # Filtrar datos por rango de fechas y horas
                     hour_data = server_data[
-                        (server_data['Timestamp'].dt.date == pd.to_datetime(start_date).date()) &
-                        (server_data['Timestamp'].dt.hour >= start_hour) &
-                        (server_data['Timestamp'].dt.hour <= end_hour)
+                        (server_data['Timestamp'] >= start_datetime) &
+                        (server_data['Timestamp'] <= end_datetime)
                     ]
-                    
+
                     # Generar los reportes
-                    ip_report, domain_report = generate_report(hour_data, f"_horas_{start_hour}_{end_hour}")
+                    ip_report, domain_report = generate_report(hour_data, f"_horas")
                     if ip_report is not None:
-                        ip_report.to_csv(f'reporte_ips_{server_name}_{date_formatted}_{start_hour:02d}_{end_hour:02d}.csv', index=False)
-                        domain_report.to_csv(f'reporte_dominios_{server_name}_{date_formatted}_{start_hour:02d}_{end_hour:02d}.csv', index=False)
-                        print(f"✓ Reportes {server_name} {start_date} {start_hour:02d}:00-{end_hour:02d}:59 generados")
+                        ip_filename = f'reporte_ips_{server_name}_{file_suffix}.csv'
+                        domain_filename = f'reporte_dominios_{server_name}_{file_suffix}.csv'
+
+                        ip_report.to_csv(ip_filename, index=False)
+                        domain_report.to_csv(domain_filename, index=False)
+
+                        print(f"✓ Reportes {server_name} ({description}) generados")
+                        print(f"  - {ip_filename}")
+                        print(f"  - {domain_filename}")
 
             elif choice == "3":
                 # Ver rango de fechas disponibles
