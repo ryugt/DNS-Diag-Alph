@@ -136,6 +136,7 @@ MIT - Código abierto
 Proyecto desarrollado para ryuGT
 
 ## 🎓 Versiones
+- **v1.0.2** (2025-11-20): Se modifica el script de reportes para el reporte por fechas (de inicio a fin)
 - **v1.0.1** (2025-11-20): Se aumenta el script para captura de peticiones DNS
 - **v1.0.0** (2025-11-20): Subido al repositorio en GITHUB
 - **v0.2.0** (2025-11-20): Generador de reportes y menú interactivo
